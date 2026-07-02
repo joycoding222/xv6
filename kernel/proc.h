@@ -103,4 +103,13 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+
+  uint64 tracemask;
+  pagetable_t kpagetable;
+  int alarm_period;
+  void (*alarm_handler)();
+  int ticks_since_last_alarm;
+
+  int inalarm;  // if the alarm handler is going on
+  struct trapframe *alarmframe; // data page to restore all register when going back frmo alarm handler
 };
