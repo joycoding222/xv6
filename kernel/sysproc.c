@@ -41,14 +41,24 @@ sys_wait(void)
 uint64
 sys_sbrk(void)
 {
-  int addr;
+  uint64 addr;
   int n;
 
   if(argint(0, &n) < 0)
     return -1;
   addr = myproc()->sz;
-  if(growproc(n) < 0)
-    return -1;
+  if(n < 0){
+    // Shrinking should free any pages that were actually allocated.
+    // uvmunmap() skips lazy pages that were never mapped.
+    if(growproc(n) < 0)
+      return -1;
+  } else {
+    // Lazy allocation: grow only the process size. Physical pages
+    // are allocated later in usertrap() when the process first uses them.
+    if(addr + n < addr || addr + n >= MAXVA)
+      return -1;
+    myproc()->sz += n;
+  }
   return addr;
 }
 
